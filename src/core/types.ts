@@ -16,4 +16,65 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+// 离线复测：两名摄影员在不同相机（快门/读出）上对同一块灯牌量回的逐行亮度
+export type OfflineMeasurement = {
+  measurementId: string
+  itemId: string
+  shutter: number
+  readout: number
+  rows: number
+  levels: number[]
+  capturedAt: string
+  receivedAt: string
+  operator: string
+}
+// 同一灯牌同一拍摄档（快门 × 读出）合并后的实测结论
+export type TierReview = {
+  tierKey: string
+  shutter: number
+  readout: number
+  limit: number
+  spread: number
+  exceeds: boolean
+  measurementId: string
+  capturedAt: string
+  receivedAt: string
+  operator: string
+  rowCount: number
+  superseded: number
+}
+export type SignReview = {
+  itemId: string
+  name: string
+  group: string
+  mainSign: boolean
+  tiers: TierReview[]
+  worstSpread: number
+  confirmed: boolean
+  evidenceCount: number
+  runEvidence: boolean
+  score: number
+  reasons: string[]
+}
+export type LockPlan = {
+  targetId: string
+  targetName: string
+  at: string
+  limit: number
+  reason: string
+  tradeoff: string
+  runnerUpId: string
+  runnerUpName: string
+  deferredIds: string[]
+  measurementIds: string[]
+}
+export type State = {
+  items: Item[]
+  runs: Snapshot[]
+  handoffs: Handoff[]
+  role: Role
+  measurements: OfflineMeasurement[]
+  deferred: OfflineMeasurement[]
+  plan: LockPlan | null
+}
